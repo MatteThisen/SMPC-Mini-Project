@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 
 //This script has been developed with the help of ChatGPT
@@ -15,6 +16,7 @@ public class Weapon : MonoBehaviour
     public int burstShots = 3;
     public float burstCooldown = 3f;
     public float knockbackForce = 1f;
+    public Slider cooldownBar;
 
     private bool canShoot = true;
     private int shotsRemaining;
@@ -61,6 +63,8 @@ public class Weapon : MonoBehaviour
                 yield return new WaitForSeconds(timeBetweenShots);
             }
 
+            StartCoroutine(UpdateCooldownSlider());
+
             // Pause the coroutine for a cooldown period after the burst
             yield return new WaitForSeconds(burstCooldown);
 
@@ -71,6 +75,21 @@ public class Weapon : MonoBehaviour
         {
             Stats.Instance?.RecordShotOnCooldown();
         }
+    }
+
+    IEnumerator UpdateCooldownSlider()
+    {
+        cooldownBar.value = 0f; // Reset the cooldown bar to 0 at the start of the cooldown period
+        cooldownBar.gameObject.SetActive(true);
+
+        while (cooldownBar.value < 1f)
+        {
+            // Increment the cooldown bar value based on the elapsed time and burstCooldown duration
+            cooldownBar.value += Time.deltaTime / burstCooldown;
+            yield return null; // Wait for the next frame before continuing the loop
+        }
+
+        cooldownBar.gameObject.SetActive(false); // Hide the cooldown bar when the cooldown period is complete
     }
 
     void ShootBullet(Vector2 shotDirection)
